@@ -28,6 +28,19 @@ export default function RootLayout() {
         }}
       />
       <Tabs.Screen
+        name="feed"
+        options={{
+          title: "Feed",
+          tabBarIcon: ({ focused, color }) => (
+            <Ionicons
+              name={focused ? "newspaper" : "newspaper-outline"}
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="about"
         options={{
           title: "About",

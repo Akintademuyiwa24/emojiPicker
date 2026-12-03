@@ -1,5 +1,4 @@
-import { View, StyleSheet, ImageSourcePropType } from "react-native";
-import { useState } from "react";
+import { View, StyleSheet } from "react-native";
 import EmojiPicker from "@/components/EmojiPicker";
 
 import ImageViewer from "@/components/ImageViewer";
@@ -10,18 +9,22 @@ import CircleButton from "@/components/CircleButton";
 import EmojiList from "@/components/EmojiList";
 import EmojiSticker from "@/components/EmojiSticker";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useEditorStore } from "@/store/editor-store";
 
 const PlaceholderImage = require("@/assets/images/background-imae.png");
 
 export default function Index() {
-  const [selectedImage, setSelectedImage] = useState<string | undefined>(
-    undefined
-  );
-  const [showAppOptions, setShowAppOptions] = useState<boolean>(false);
-  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
-  const [pickedEmoji, setPickedEmoji] = useState<
-    ImageSourcePropType | undefined
-  >(undefined);
+  const selectedImage = useEditorStore((state) => state.selectedImage);
+  const pickedEmoji = useEditorStore((state) => state.pickedEmoji);
+  const showAppOptions = useEditorStore((state) => state.showAppOptions);
+  const isPickerVisible = useEditorStore((state) => state.isPickerVisible);
+  const setSelectedImage = useEditorStore((state) => state.setSelectedImage);
+  const setPickedEmoji = useEditorStore((state) => state.setPickedEmoji);
+  const usePhoto = useEditorStore((state) => state.usePhoto);
+  const reset = useEditorStore((state) => state.reset);
+  const openPicker = useEditorStore((state) => state.openPicker);
+  const closePicker = useEditorStore((state) => state.closePicker);
+
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
@@ -30,7 +33,6 @@ export default function Index() {
     });
     if (!result.canceled) {
       setSelectedImage(result.assets[0].uri);
-      setShowAppOptions(true);
     } else {
       alert("You did not select any image");
     }
@@ -49,12 +51,8 @@ export default function Index() {
       {showAppOptions ? (
         <View style={styles.optionsContainer}>
           <View style={styles.optionsRow}>
-            <IconButton
-              icon="refresh"
-              label="Reset"
-              onPress={() => setShowAppOptions(false)}
-            />
-            <CircleButton onPress={() => setIsModalVisible(true)} />
+            <IconButton icon="refresh" label="Reset" onPress={reset} />
+            <CircleButton onPress={openPicker} />
             <IconButton icon="save-alt" label="Save" onPress={() => {}} />
           </View>
         </View>
@@ -65,20 +63,11 @@ export default function Index() {
             theme="primary"
             onPress={pickImageAsync}
           />
-          <Button
-            label="Use this photo"
-            onPress={() => setShowAppOptions(true)}
-          />
+          <Button label="Use this photo" onPress={usePhoto} />
         </View>
       )}
-      <EmojiPicker
-        isVisble={isModalVisible}
-        onClose={() => setIsModalVisible(false)}
-      >
-        <EmojiList
-          onSelect={setPickedEmoji}
-          onCloseModal={() => setIsModalVisible(false)}
-        />
+      <EmojiPicker isVisble={isPickerVisible} onClose={closePicker}>
+        <EmojiList onSelect={setPickedEmoji} onCloseModal={closePicker} />
       </EmojiPicker>
     </GestureHandlerRootView>
   );
