@@ -1,11 +1,5 @@
 import { z } from "zod";
 
-/**
- * Thin, hardened API layer.
- *
- * Point `EXPO_PUBLIC_API_URL` at your real backend when you have one.
- * Until then it falls back to JSONPlaceholder so queries are runnable.
- */
 const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_URL ?? "https://jsonplaceholder.typicode.com"
 ).replace(/\/$/, "");
@@ -28,7 +22,7 @@ export type PostsPage = {
   nextPage: number | null;
 };
 
-/** One error shape for the whole app, so UI can rely on it. */
+/** One error shape for the whole app */
 export class ApiError extends Error {
   status?: number;
 
@@ -66,7 +60,7 @@ function withTimeout(externalSignal: AbortSignal | undefined, ms: number) {
 async function request(path: string, signal?: AbortSignal): Promise<unknown> {
   const { signal: timedSignal, cleanup } = withTimeout(
     signal,
-    REQUEST_TIMEOUT_MS
+    REQUEST_TIMEOUT_MS,
   );
 
   try {
@@ -75,7 +69,10 @@ async function request(path: string, signal?: AbortSignal): Promise<unknown> {
     });
 
     if (!response.ok) {
-      throw new ApiError(`Request failed (${response.status})`, response.status);
+      throw new ApiError(
+        `Request failed (${response.status})`,
+        response.status,
+      );
     }
 
     return await response.json();
@@ -90,7 +87,7 @@ async function request(path: string, signal?: AbortSignal): Promise<unknown> {
     }
 
     throw new ApiError(
-      error instanceof Error ? error.message : "Network request failed"
+      error instanceof Error ? error.message : "Network request failed",
     );
   } finally {
     cleanup();
@@ -99,13 +96,13 @@ async function request(path: string, signal?: AbortSignal): Promise<unknown> {
 
 export async function fetchPostsPage(
   page: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<PostsPage> {
   const start = (page - 1) * POSTS_PAGE_SIZE;
 
   const json = await request(
     `/posts?_start=${start}&_limit=${POSTS_PAGE_SIZE}`,
-    signal
+    signal,
   );
 
   const parsed = postsSchema.safeParse(json);
