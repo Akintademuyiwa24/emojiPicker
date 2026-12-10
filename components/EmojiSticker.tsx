@@ -1,4 +1,4 @@
-import { ImageSourcePropType, View } from "react-native";
+import { ImageSourcePropType, StyleSheet } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -49,7 +49,7 @@ export default function EmojiSticker({ imageSize, stickerSource }: Props) {
 
   return (
     <GestureDetector gesture={drag}>
-      <Animated.View style={[containerStyle, { top: -350 }]}>
+      <Animated.View style={[styles.sticker, containerStyle]}>
         <GestureDetector gesture={doubleTab}>
           <Animated.Image
             source={stickerSource}
@@ -61,3 +61,12 @@ export default function EmojiSticker({ imageSize, stickerSource }: Props) {
     </GestureDetector>
   );
 }
+
+const styles = StyleSheet.create({
+  // Centered inside the 320x440 canvas for a 40px sticker.
+  sticker: {
+    position: "absolute",
+    top: 200,
+    left: 140,
+  },
+});

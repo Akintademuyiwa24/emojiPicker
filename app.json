@@ -40,7 +40,14 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow FreestylePosts to access your photos.",
+          "savePhotosPermission": "Allow FreestylePosts to save your creations to your photo library."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import EmojiPicker from "@/components/EmojiPicker";
 
@@ -10,6 +11,8 @@ import EmojiList from "@/components/EmojiList";
 import EmojiSticker from "@/components/EmojiSticker";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useEditorStore } from "@/store/editor-store";
+import { saveCanvas } from "@/lib/export-image";
+import { notify } from "@/lib/notify";
 
 const PlaceholderImage = require("@/assets/images/background-imae.png");
 
@@ -24,6 +27,30 @@ export default function Index() {
   const reset = useEditorStore((state) => state.reset);
   const openPicker = useEditorStore((state) => state.openPicker);
   const closePicker = useEditorStore((state) => state.closePicker);
+
+  const canvasRef = useRef<View>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const onSave = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    try {
+      const result = await saveCanvas(canvasRef);
+      notify(
+        "Saved",
+        result.savedTo === "library"
+          ? "Your creation is in your photo library."
+          : "Your creation was downloaded."
+      );
+    } catch (error) {
+      notify(
+        "Couldn't save",
+        error instanceof Error ? error.message : "Something went wrong."
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -40,20 +67,26 @@ export default function Index() {
   return (
     <GestureHandlerRootView style={styles.container}>
       <View style={styles.imageContainer}>
-        <ImageViewer
-          imgSource={PlaceholderImage}
-          selectedImage={selectedImage}
-        />
-        {pickedEmoji && (
-          <EmojiSticker imageSize={40} stickerSource={pickedEmoji} />
-        )}
+        <View ref={canvasRef} collapsable={false} style={styles.canvas}>
+          <ImageViewer
+            imgSource={PlaceholderImage}
+            selectedImage={selectedImage}
+          />
+          {pickedEmoji && (
+            <EmojiSticker imageSize={40} stickerSource={pickedEmoji} />
+          )}
+        </View>
       </View>
       {showAppOptions ? (
         <View style={styles.optionsContainer}>
           <View style={styles.optionsRow}>
             <IconButton icon="refresh" label="Reset" onPress={reset} />
             <CircleButton onPress={openPicker} />
-            <IconButton icon="save-alt" label="Save" onPress={() => {}} />
+            <IconButton
+              icon="save-alt"
+              label={isSaving ? "Saving..." : "Save"}
+              onPress={onSave}
+            />
           </View>
         </View>
       ) : (
@@ -85,6 +118,14 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  canvas: {
+    width: 320,
+    height: 440,
+    borderRadius: 18,
+    overflow: "hidden",
   },
   footerContainer: {
     alignItems: "center",

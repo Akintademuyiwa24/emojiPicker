@@ -31,6 +31,11 @@ const FEATURES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: str
     title: "Tap to resize",
     body: "Tap the sticker to scale it up or back down, smoothly.",
   },
+  {
+    icon: "download-outline",
+    title: "Save it",
+    body: "Export the finished canvas as a PNG to your photo library or downloads.",
+  },
 ];
 
 const STACK = [

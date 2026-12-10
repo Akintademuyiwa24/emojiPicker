@@ -11,7 +11,17 @@ import {
 } from "react-native";
 
 export default function FeedScreen() {
-  const { data, isLoading, isError, error, refetch, isRefetching } = usePosts();
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isRefetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = usePosts();
 
   if (isLoading) {
     return (
@@ -40,14 +50,36 @@ export default function FeedScreen() {
     );
   }
 
+  const posts = data?.pages.flatMap((page) => page.posts) ?? [];
+
+  const loadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  };
+
   return (
     <FlatList
-      data={data}
+      data={posts}
       keyExtractor={(item) => String(item.id)}
       contentContainerStyle={styles.list}
       refreshing={isRefetching}
       onRefresh={() => refetch()}
+      onEndReached={loadMore}
+      onEndReachedThreshold={0.5}
       ListHeaderComponent={<Text style={styles.heading}>Community feed</Text>}
+      ListEmptyComponent={
+        <Text style={styles.muted}>No posts yet. Pull to refresh.</Text>
+      }
+      ListFooterComponent={
+        isFetchingNextPage ? (
+          <View style={styles.footer}>
+            <ActivityIndicator color="#ffd33d" />
+          </View>
+        ) : !hasNextPage && posts.length > 0 ? (
+          <Text style={styles.endOfFeed}>You&apos;re all caught up.</Text>
+        ) : null
+      }
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       renderItem={({ item }) => <PostCard post={item} />}
     />
@@ -102,7 +134,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     color: "#000",
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "700",
     marginBottom: 16,
   },
@@ -127,5 +159,15 @@ const styles = StyleSheet.create({
     color: "#9aa0a6",
     fontSize: 13,
     lineHeight: 19,
+  },
+  footer: {
+    paddingVertical: 24,
+    alignItems: "center",
+  },
+  endOfFeed: {
+    color: "#6b7178",
+    fontSize: 13,
+    textAlign: "center",
+    paddingVertical: 24,
   },
 });
